@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # sunshine-snapshot [list|create [NAME]|rollback ID|delete ID] : restore points on btrfs (snapper when installed, plain btrfs subvolume snapshots otherwise).
 # On any other filesystem there is nothing to snapshot: the tool says so and points to sunshine-backup. Rollback is applied at the next boot.
-here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=$here/../share/sunshine-tools; [ -d "$L" ] || L=/usr/share/sunshine-tools
 . "$L/ui.sh"; . "$L/gentoo.sh"
 SNAPDIR=${SUNSHINE_SNAPDIR:-/.sunshine-snapshots}
 [ "$(fs_type /)" = btrfs ] || [ -n "${SUNSHINE_FORCE_BTRFS:-}" ] || { warn "$(loc "the root filesystem is $(fs_type /), not btrfs: no restore points. Use sunshine-backup for your files.")"; exit 3; }

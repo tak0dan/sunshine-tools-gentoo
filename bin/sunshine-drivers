@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # sunshine-drivers [detect|suggest|--write] : detects the GPU and gives the Portage settings for it (VIDEO_CARDS, and the nvidia kernel module).
 #   suggest prints the lines; --write adds/updates VIDEO_CARDS in $PORTDIR_CONF/make.conf.d/sunshine-video.conf (never edits make.conf itself).
-here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=$here/../share/sunshine-tools; [ -d "$L" ] || L=/usr/share/sunshine-tools
 . "$L/ui.sh"; . "$L/gentoo.sh"
 l=${SUNSHINE_LSPCI_FILE:+$(cat "$SUNSHINE_LSPCI_FILE")}; [ -n "$l" ] || l=$(lspci -nn 2>/dev/null); g=$(printf '%s\n' "$l" | grep -Ei 'vga|3d|display')
 vc=""; case "$g" in *[Nn][Vv][Ii][Dd][Ii][Aa]*) vc+=" nvidia";; esac; case "$g" in *AMD*|*ATI*|*Radeon*) vc+=" amdgpu radeonsi";; esac; case "$g" in *Intel*) vc+=" intel";; esac; case "$g" in *QXL*|*Virtio*|*VMware*) vc+=" virgl";; esac

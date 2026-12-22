@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # sunshine-health [--scan] : one-line summary; --scan prints JSON for tools.
-here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=$here/../share/sunshine-tools; [ -d "$L" ] || L=/usr/share/sunshine-tools
 . "$L/ui.sh"; . "$L/gentoo.sh"
 w=$(grep -c . "${SUNSHINE_REPORT:-/var/lib/portage/world}" 2>/dev/null || echo 0); free_g=$(df -Pk "${SUNSHINE_ROOT:-/}" | awk 'NR==2{printf "%d",$4/1048576}')
 f=0; [ "$(init_system)" = systemd ] && f=$(systemctl --failed --no-legend --plain 2>/dev/null | grep -c .)

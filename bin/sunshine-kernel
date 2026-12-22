@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # sunshine-kernel [list|set N|install [bin|source]|clean] : kernel handling the Gentoo way (eselect kernel, distribution kernels, installkernel).
 #   install bin     sys-kernel/gentoo-kernel-bin (fast, prebuilt);  install source  sys-kernel/gentoo-kernel (built here)
-here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=$here/../share/sunshine-tools; [ -d "$L" ] || L=/usr/share/sunshine-tools
 . "$L/ui.sh"; . "$L/gentoo.sh"
 case "${1:-list}" in
   list) sec "$(loc "Kernels")"; need eselect || exit 1; eselect kernel list; ls /boot/vmlinuz-* 2>/dev/null | sed 's/^/  boot: /'

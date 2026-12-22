@@ -10,7 +10,7 @@
 #   sunshine-backup schedule on|off    daily backup in the background while you are logged in (a user timer)
 # Settings: ~/.config/sunshine/backup.conf (repository path), the password is kept in the Plasma wallet / keyring, not in a file.
 CONF=$HOME/.config/sunshine/backup.conf; mkdir -p "$(dirname "$CONF")"
-here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=$here/../share/sunshine-tools; [ -d "$L" ] || L=/usr/share/sunshine-tools
 . "$L/ui.sh"
 command -v restic >/dev/null || { bad "$(loc "restic is not installed: emerge app-backup/restic")"; exit 1; }
 REPO=$(sed -n 's/^repo=//p' "$CONF" 2>/dev/null)
