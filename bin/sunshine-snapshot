@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-snapshot [list|create [NAME]|rollback ID|delete ID] : restore points on btrfs (snapper when installed, plain btrfs subvolume snapshots otherwise).
+# On any other filesystem there is nothing to snapshot: the tool says so and points to sunshine-backup. Rollback is applied at the next boot.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+SNAPDIR=${SUNSHINE_SNAPDIR:-/.sunshine-snapshots}
+[ "$(fs_type /)" = btrfs ] || [ -n "${SUNSHINE_FORCE_BTRFS:-}" ] || { warn "$(loc "the root filesystem is $(fs_type /), not btrfs: no restore points. Use sunshine-backup for your files.")"; exit 3; }
+snapper_ok() { command -v snapper >/dev/null && sun_priv snapper list-configs 2>/dev/null | grep -q '^root'; }
+case "${1:-list}" in
+  list) sec "$(loc "Restore points")"; if snapper_ok; then sun_priv snapper -c root list; else ls -1 "$SNAPDIR" 2>/dev/null | sed 's/^/  /'; fi ;;
+  create) n=${2:-manual-$(date +%Y%m%d-%H%M%S)}; case $n in *[!A-Za-z0-9._-]*) bad "$(loc "name may use letters, digits, . _ - only")"; exit 2;; esac
+    if snapper_ok; then sun_run "$(loc "restore point $n created")" sun_priv snapper -c root create -d "$n"
+    else sun_priv mkdir -p "$SNAPDIR"; sun_run "$(loc "restore point $n created")" sun_priv btrfs subvolume snapshot -r / "$SNAPDIR/$n"; fi ;;
+  delete) id=${2:?id}; case $id in */*|*..*) bad "$(loc "bad name")"; exit 2;; esac
+    if snapper_ok; then sun_run "$(loc "restore point $id deleted")" sun_priv snapper -c root delete "$id"; else sun_run "$(loc "restore point $id deleted")" sun_priv btrfs subvolume delete "$SNAPDIR/$id"; fi ;;
+  rollback) id=${2:?id}; snapper_ok || { bad "$(loc "rollback needs snapper (emerge app-backup/snapper); without it, boot a snapshot from the boot menu")"; exit 1; }
+    sun_run "$(loc "rollback to $id prepared; reboot to apply")" sun_priv snapper -c root rollback "$id" ;;
+  *) sed -n 3,3p "$0"; exit 2 ;;
+esac

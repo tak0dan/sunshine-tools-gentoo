@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Writes ~/.cache/sunshine/update-state.json (the file the Sun update widget reads): packages, sunshine, distro, release, state, checked.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+STATE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/sunshine; mkdir -p "$STATE_DIR"; OUT=$STATE_DIR/update-state.json; SEEN=$STATE_DIR/release-seen
+RELEASE_URL=${SUNSHINE_RELEASE_URL:-https://tak0dan.github.io/sunshineos-site/release.json}
+remote=$(curl -fsS --max-time 8 "$RELEASE_URL" 2>/dev/null | sed -n 's/.*"version"[ ]*:[ ]*"\([^"]*\)".*/\1/p' | head -1)
+case " $* " in *" seen "*) [ -n "$remote" ] && printf '%s' "$remote" > "$SEEN"; exit 0;; esac
+n=$(emerge --pretend --update --deep --newuse --quiet @world $(emerge_opts) 2>/dev/null | grep -c '^\[ebuild\|^\[binary'); n=${n:-0}
+s=$(emerge --pretend --update --deep --newuse --quiet @world 2>/dev/null | grep -c 'sunshine-'); s=${s:-0}
+distro=false; if [ -n "$remote" ]; then if [ -f "$SEEN" ]; then [ "$(cat "$SEEN")" != "$remote" ] && distro=true; else printf '%s' "$remote" > "$SEEN"; fi; fi
+state=none; [ "$n" -gt 0 ] && state=dot; { [ "$distro" = true ] || [ "$s" -gt 0 ] || [ "$n" -gt 50 ]; } && state=arrow
+printf '{"packages": %s, "sunshine": %s, "distro": %s, "release": "%s", "state": "%s", "checked": %s}\n' "$n" "$s" "$distro" "$remote" "$state" "$(date +%s)" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
+case " $* " in *" --quiet "*) ;; *) cat "$OUT";; esac

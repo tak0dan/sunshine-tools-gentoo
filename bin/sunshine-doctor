@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-doctor [--fix] : checks Portage, the repository tree, the kernel and the init system; says what is wrong in plain words.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+fix=0; [ "${1:-}" = --fix ] && fix=1; n=0
+chk() { local label=$1; shift; if "$@" >/dev/null 2>&1; then ok "$label"; else bad "$label"; n=$((n+1)); return 1; fi; }
+sec "$(loc "Sunshine doctor") — $(sun_name) ($(init_system))"
+chk "$(loc "Portage is installed")" command -v emerge
+chk "$(loc "make.conf exists")" test -r "$MAKECONF"
+chk "$(loc "a profile is selected")" test -e "$PORTDIR_CONF/make.profile"
+[ -n "$(mk_var MAKEOPTS)" ] && ok "MAKEOPTS=$(mk_var MAKEOPTS)" || warn "$(loc "MAKEOPTS is not set: builds use one job. Set MAKEOPTS=\"-j$(nproc)\" in make.conf")"
+if has_binhost; then ok "$(loc "a binary package host is configured")"; else warn "$(loc "no binhost: everything is built from source (see sunshine-repos binhost)")"; fi
+chk "$(loc "a repository tree is present")" bash -c "ls ${SUNSHINE_REPOS:-/var/db/repos}/*/profiles >/dev/null 2>&1"
+free_g=$(df -Pk "${SUNSHINE_ROOT:-/}" | awk 'NR==2{printf "%d",$4/1048576}'); min=$(sun_conf min_free_gb 10)
+if [ "${free_g:-0}" -ge "$min" ]; then ok "$(loc "free space on /: ${free_g} GB")"; else bad "$(loc "only ${free_g} GB free on / (builds need $min)")"; n=$((n+1)); say "${D}$(loc "eclean-dist and eclean-pkg free old downloads; sunshine-fix does it")${N}"; fi
+k=$(eselect kernel show 2>/dev/null | tail -1 | tr -d ' ')
+[ -n "$k" ] && [ "$k" != "(unset)" ] && ok "$(loc "kernel symlink: $k")" || warn "$(loc "no kernel selected (eselect kernel list)")"
+[ -r "${SUNSHINE_REPORT:-/var/lib/portage/world}" ] && ok "$(loc "world file: $(grep -c . ${SUNSHINE_REPORT:-/var/lib/portage/world}) packages")" || warn "$(loc "no world file yet")"
+if [ "$(init_system)" = unknown ]; then bad "$(loc "no init system found (openrc or systemd)")"; n=$((n+1)); fi
+if is_priorus; then command -v pacman >/dev/null && ok "$(loc "Arch base: pacman present (system) next to Portage (user software)")"; fi
+[ $fix = 1 ] && command -v eclean-dist >/dev/null && sun_priv eclean-dist -d >/dev/null 2>&1 && ok "$(loc "old source files cleaned")"
+[ $n = 0 ] && ok "$(loc "all fine")" || say "$(loc "$n problem(s)")"; exit $((n>0))

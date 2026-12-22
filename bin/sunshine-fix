@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-fix [--yes] : the safe Gentoo repairs, in order: preserved libraries, broken reverse dependencies, old downloads. Shows the plan first.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+need emerge || exit 1
+say "$(loc "Plan: emerge @preserved-rebuild; revdep-rebuild (if installed); eclean-dist -d")"
+[ "${1:-}" = --yes ] || { read -rp "$(loc "Run it? [y/N] ")" a </dev/tty; [ "$a" = y ] || exit 0; }
+sun_run "$(loc "preserved libraries rebuilt")" sun_priv emerge --quiet @preserved-rebuild
+command -v revdep-rebuild >/dev/null && sun_run "$(loc "reverse dependencies checked")" sun_priv revdep-rebuild -q
+command -v eclean-dist >/dev/null && sun_run "$(loc "old source files cleaned")" sun_priv eclean-dist -d || true

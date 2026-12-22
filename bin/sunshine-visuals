@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-visuals [list|show|apply NAME] : the Sun's look. Wallpapers come from the sunshine-art packages (/usr/share/sunshine-wallpapers).
+# apply sets the wallpaper for the running Plasma/GNOME session (kwriteconfig/plasma-apply-wallpaperimage or gsettings); nothing system-wide is changed.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+W=${SUNSHINE_WALLPAPERS:-/usr/share/sunshine-wallpapers}; [ -d "$W" ] || W=/usr/share/sunshine-wallpapers
+case "${1:-list}" in
+  list) sec "$(loc "Wallpapers") ($(sun_name))"; if ls "$W" >/dev/null 2>&1; then find -L "$W" -maxdepth 2 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' \) | sort | sed 's|.*/|  |'; else warn "$(loc "no wallpaper package installed: emerge the sunshine art package")"; fi ;;
+  show) sec "$(loc "Current")"; sun_conf wallpaper "$(loc "(none chosen)")"; echo ;;
+  apply) n=${2:?name}; f=$(find -L "$W" -type f -name "$n*" 2>/dev/null | head -1); [ -n "$f" ] || { bad "$(loc "no wallpaper named $n")"; exit 1; }
+    mkdir -p "$(dirname "$SUN_CONF_USER")"; grep -v '^wallpaper=' "$SUN_CONF_USER" 2>/dev/null > "$SUN_CONF_USER.t"; echo "wallpaper=$f" >> "$SUN_CONF_USER.t"; mv "$SUN_CONF_USER.t" "$SUN_CONF_USER"
+    if command -v plasma-apply-wallpaperimage >/dev/null; then sun_run "$(loc "wallpaper set (Plasma)")" plasma-apply-wallpaperimage "$f"
+    elif command -v gsettings >/dev/null; then sun_run "$(loc "wallpaper set (GNOME)")" gsettings set org.gnome.desktop.background picture-uri "file://$f"
+    else ok "$(loc "choice saved; no supported desktop tool in this session")"; fi ;;
+  *) sed -n 3,3p "$0"; exit 2 ;;
+esac

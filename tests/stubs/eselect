@@ -1,0 +1,8 @@
+#!/bin/sh
+echo "eselect $*" >> "$STUB_LOG"
+case "eselect $*" in
+  "emerge --pretend --update"*) printf "[ebuild     U ] app-misc/foo-2 [1]\n[binary     U ] app-misc/bar-3 [2]\n";;
+  "eselect kernel show") printf "Current kernel symlink:\n  /usr/src/linux-6.12\n";;
+esac
+[ -n "$STUB_FAIL" ] && [ "eselect $1" = "$STUB_FAIL" ] && { echo "error: $STUB_FAIL failed"; exit 1; }
+exit 0

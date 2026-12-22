@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-kernel [list|set N|install [bin|source]|clean] : kernel handling the Gentoo way (eselect kernel, distribution kernels, installkernel).
+#   install bin     sys-kernel/gentoo-kernel-bin (fast, prebuilt);  install source  sys-kernel/gentoo-kernel (built here)
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+case "${1:-list}" in
+  list) sec "$(loc "Kernels")"; need eselect || exit 1; eselect kernel list; ls /boot/vmlinuz-* 2>/dev/null | sed 's/^/  boot: /'
+    command -v installkernel >/dev/null && ok "installkernel $(installkernel --version 2>/dev/null | head -1)" || warn "$(loc "installkernel is missing")" ;;
+  set) n=${2:?number from list}; case $n in *[!0-9]*) bad "$(loc "N must be a number")"; exit 2;; esac; sun_run "$(loc "kernel $n selected")" sun_priv eselect kernel set "$n" ;;
+  install) k=sys-kernel/gentoo-kernel-bin; [ "${2:-bin}" = source ] && k=sys-kernel/gentoo-kernel
+    case "${2:-bin}" in bin|source) ;; *) bad "$(loc "bin or source")"; exit 2;; esac
+    sun_run "$(loc "$k installed")" sun_priv emerge --noreplace $(emerge_opts) "$k" ;;
+  clean) command -v eclean-kernel >/dev/null || { bad "$(loc "emerge app-admin/eclean-kernel")"; exit 1; }; sun_priv eclean-kernel -n "$(sun_conf keep_kernels 2)" ;;
+  *) sed -n 3,5p "$0"; exit 2 ;;
+esac

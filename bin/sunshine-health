@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-health [--scan] : one-line summary; --scan prints JSON for tools.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+w=$(grep -c . "${SUNSHINE_REPORT:-/var/lib/portage/world}" 2>/dev/null || echo 0); free_g=$(df -Pk "${SUNSHINE_ROOT:-/}" | awk 'NR==2{printf "%d",$4/1048576}')
+f=0; [ "$(init_system)" = systemd ] && f=$(systemctl --failed --no-legend --plain 2>/dev/null | grep -c .)
+if [ "${1:-}" = --scan ]; then printf '{"sun": "%s", "init": "%s", "binhost": %s, "world": %s, "failed_units": %s, "free_gb": %s}\n' "$(sun_name)" "$(init_system)" "$(has_binhost && echo true || echo false)" "$w" "$f" "$free_g"; exit 0; fi
+sec "$(loc "Sunshine health") — $(sun_name)"; [ "$f" = 0 ] && ok "$(loc "no failed services")" || bad "$(loc "$f failed service(s)")"
+ok "$(loc "$w world packages, ${free_g} GB free")"; [ "$f" = 0 ]

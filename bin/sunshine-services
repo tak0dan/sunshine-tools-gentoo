@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-services [list|status N|start N|stop N|restart N|enable N|disable N] : OpenRC (rc-service/rc-update) or systemd, detected.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+i=$(init_system); a=${1:-list}; n=${2:-}
+[ "$i" = unknown ] && { bad "$(loc "no init system found")"; exit 1; }
+case $a in
+  list) sec "$(loc "Services") ($i)"; if [ $i = openrc ]; then rc-status --nocolor 2>/dev/null | sed 's/^/  /'; else systemctl list-units --type=service --state=running --no-legend --plain | awk '{print "  "$1}'; fi ;;
+  status|start|stop|restart) if [ $i = openrc ]; then sun_run "$(loc "$a $n")" sun_priv rc-service "${n:?name}" "$a"; else [ $a = status ] && systemctl status "${n:?name}" --no-pager || sun_run "$(loc "$a $n")" sun_priv systemctl "$a" "${n:?name}"; fi ;;
+  enable|disable) : "${n:?name}"; if [ $i = openrc ]; then sun_run "$(loc "$a $n at boot")" sun_priv rc-update $([ $a = enable ] && echo add || echo del) "$n" default; else sun_run "$(loc "$a $n at boot")" sun_priv systemctl "$a" "$n"; fi ;;
+  *) sed -n 3,3p "$0"; exit 2 ;;
+esac

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-repos [list|enable NAME|disable NAME|binhost [URL|off]|sync] : overlays (eselect repository) and the binary package host.
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+BR=$PORTDIR_CONF/binrepos.conf
+case "${1:-list}" in
+  list) sec "$(loc "Repositories")"; if command -v eselect >/dev/null && eselect repository list -i >/dev/null 2>&1; then eselect repository list -i; else ls "${SUNSHINE_REPOS:-/var/db/repos}" 2>/dev/null | sed 's/^/  /'; fi
+    has_binhost && ok "$(loc "binhost: on")" || say "$(loc "binhost: off")" ;;
+  enable|disable) n=${2:?name}; need eselect || exit 1; eselect repository --help >/dev/null 2>&1 || { bad "$(loc "emerge app-eselect/eselect-repository")"; exit 1; }
+    sun_run "$(loc "$1d $n")" sun_priv eselect repository "$1" "$n" ;;
+  binhost) u=${2:-}
+    if [ -z "$u" ]; then has_binhost && ok "$(loc "binhost is on")" || say "$(loc "binhost is off; sunshine-repos binhost URL")"; exit 0; fi
+    if [ "$u" = off ]; then sun_priv rm -f "$BR/sunshine.conf" 2>/dev/null; ok "$(loc "binhost off")"; exit 0; fi
+    case $u in https://*) ;; *) bad "$(loc "the binhost URL must be https://")"; exit 2;; esac
+    sun_priv mkdir -p "$BR"; printf '[sunshine]\npriority = 1\nsync-uri = %s\n' "$u" | sun_priv tee "$BR/sunshine.conf" >/dev/null && ok "$(loc "binhost set: $u (signature check: run getuto once)")" ;;
+  sync) "$here/sunshine-update" sync ;;
+  *) sed -n 3,3p "$0"; exit 2 ;;
+esac

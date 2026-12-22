@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# sunshine-update [check|run|sync|clean] : the Gentoo way, with the same words as on the other suns.
+#   run     sync the tree, then emerge --update --deep --newuse @world (binary packages first when a binhost exists), then depclean preview
+#   check   what would be updated (emerge --pretend), nothing changes;  sync  only the tree;  clean  depclean --pretend + old source files
+# On Priorus the Arch part (pacman, system) is updated first by sunshine-update-run, then Portage (user software).
+here=$(dirname "$(readlink -f "$0")"); L=$here/../lib; [ -d "$L" ] || L=/usr/share/sunshine-tools
+. "$L/ui.sh"; . "$L/gentoo.sh"
+case "${1:-run}" in
+  sync) need emerge || exit 1; if command -v emaint >/dev/null; then sun_run "$(loc "repository tree synced")" sun_priv emaint sync -a; else sun_run "$(loc "repository tree synced")" sun_priv emerge --sync; fi ;;
+  check) need emerge || exit 1; sec "$(loc "Checking") $(sun_name)"; o=$(sun_priv emerge --pretend --update --deep --newuse --quiet @world $(emerge_opts) 2>&1); n=$(printf '%s\n' "$o" | grep -c '^\[ebuild\|^\[binary'); ok "$(loc "$n package(s) would be updated")"; [ "$n" -gt 0 ] && printf '%s\n' "$o" | grep '^\[ebuild\|^\[binary' | sed 's/^/  /' ;;
+  run) need emerge || exit 1; sec "$(loc "Updating") $(sun_name)"
+    if is_priorus && [ -x "$here/sunshine-update-run" ]; then sun_run "$(loc "Arch base updated")" "$here/sunshine-update-run" || exit 1; fi
+    "$0" sync || exit 1
+    sun_run "$(loc "world updated")" sun_priv emerge --update --deep --newuse --with-bdeps=y --quiet-build=y @world $(emerge_opts) || { warn "$(loc "the system keeps running on what is installed; fix the error above and run again")"; exit 1; }
+    sun_run "$(loc "preserved libraries rebuilt")" sun_priv emerge --quiet @preserved-rebuild || true
+    ok "$(loc "update finished; sunshine-update clean shows what is no longer needed")"
+    [ -x "$here/sunshine-update-check" ] && "$here/sunshine-update-check" --quiet seen >/dev/null 2>&1 ;;
+  clean) need emerge || exit 1; sun_priv emerge --pretend --depclean --quiet 2>&1 | sed 's/^/  /'; command -v eclean-dist >/dev/null && sun_run "$(loc "old source files cleaned")" sun_priv eclean-dist -d ;;
+  *) sed -n 3,5p "$0"; exit 2 ;;
+esac
