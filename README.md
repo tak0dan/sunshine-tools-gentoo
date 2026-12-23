@@ -1,3 +1,5 @@
+[English](README.md) | [Українська](README.uk.md) | [Español](README.es.md) | [Français](README.fr.md)
+
 # sunshine-tools-gentoo
 
 The Sunshine OS command-line tools for the Gentoo-based suns: **Midra** (stage3 + Portage + KDE Plasma) and, next to the Arch tools, **Priorus** (Arch base, user software through Portage / `sunshine-portage`). Same command names and the same look as on Sol, so `sunshine-doctor`, `sunshine-update`, `sunshine-snapshot`, `sunshine-backup` are where you expect them.
