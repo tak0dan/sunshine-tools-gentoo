@@ -2,9 +2,9 @@
 
 # sunshine-tools-gentoo
 
-Les outils en ligne de commande de Sunshine OS pour les soleils basés sur Gentoo : **Midra** (stage3 + Portage + KDE Plasma) et, à côté des outils Arch, **Priorus** (base Arch, logiciels utilisateur via Portage / `sunshine-portage`). Mêmes noms de commandes et même apparence que sur Sol, donc `sunshine-doctor`, `sunshine-update`, `sunshine-snapshot`, `sunshine-backup` sont là où vous les attendez.
+Les outils en ligne de commande de Sunshine OS pour les Suns basés sur Gentoo : **Midra** (stage3 + Portage + KDE Plasma) et, à côté des outils Arch, **Priorus** (base Arch, logiciels utilisateur via Portage / `sunshine-portage`). Mêmes noms de commandes et même apparence que sur Sol, donc `sunshine-doctor`, `sunshine-update`, `sunshine-snapshot`, `sunshine-backup` sont là où vous les attendez.
 
-État : **0.1.1, scripts de qualité bêta, testés avec un Portage simulé et dans un conteneur Gentoo stage3 ; pas encore exécutés sur un système Midra ou Priorus installé.** Midra elle-même reste un soleil en préversion.
+État : **0.1.1, scripts de qualité bêta, testés avec un Portage simulé et dans un conteneur Gentoo stage3 ; pas encore exécutés sur un système Midra ou Priorus installé.** Midra elle-même reste un Sun en préversion.
 
 | Commande | Ce qu'elle fait ici |
 |---|---|
@@ -27,7 +27,7 @@ git clone https://github.com/tak0dan/sunshine-tools-gentoo && cd sunshine-tools-
 sudo make install            # PREFIX=/usr/local par défaut ; DESTDIR et PREFIX sont respectés
 ```
 Nécessite bash, coreutils, awk, sed, curl ; facultatif : `app-backup/restic`, `app-backup/snapper`, `app-portage/gentoolkit`, `app-eselect/eselect-repository`, `app-admin/eclean-kernel`, `sys-apps/pciutils`.
-Réglages : `~/.config/sunshine/tools.conf` ou `/etc/sunshine/tools.conf` (`min_free_gb=`, `keep_kernels=`, `cozy=off`, `night=on|off`). Le nom du soleil vient de `/etc/sunshine/sun`.
+Réglages : `~/.config/sunshine/tools.conf` ou `/etc/sunshine/tools.conf` (`min_free_gb=`, `keep_kernels=`, `cozy=off`, `night=on|off`). Le nom du Sun vient de `/etc/sunshine/sun`.
 
 ## Tests
 `tests/run.sh` (Portage simulé, tout Linux). Exécution en conteneur (stage3, vrais `eselect`/`portageq` dans `tests/real.sh`) :
