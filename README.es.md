@@ -4,7 +4,7 @@
 
 Las herramientas de línea de comandos de Sunshine OS para los Suns basados en Gentoo: **Midra** (stage3 + Portage + KDE Plasma) y, junto a las herramientas de Arch, **Priorus** (base Arch, software de usuario mediante Portage / `sunshine-portage`). Los mismos nombres de comandos y el mismo aspecto que en Sol, de modo que `sunshine-doctor`, `sunshine-update`, `sunshine-snapshot`, `sunshine-backup` están donde esperas.
 
-Estado: **0.1.1, scripts de calidad beta, probados con Portage simulado y en un contenedor Gentoo stage3; aún no ejecutados en un sistema Midra o Priorus instalado.** Midra sigue siendo un Sun en vista previa.
+Estado: **0.1.1, scripts de calidad beta, probados con Portage simulado y en un contenedor Gentoo stage3; aún no ejecutados en un sistema Midra o Priorus instalado.** Midra es un Sun beta: se puede elegir en la Starmap, solo en línea, y la ruta de su instalador aún se está verificando.
 
 | Comando | Qué hace aquí |
 |---|---|
